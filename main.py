@@ -7,11 +7,18 @@ LINE = "Users Found Prod (they clicked the one button QA swore nobody would touc
 
 def main() -> None:
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
+    try:
+        os.makedirs(out_dir, exist_ok=True)
+    except OSError:
+        out_dir = "output"
+        os.makedirs(out_dir, exist_ok=True)
     assert 1 <= len(LINE) <= 140, len(LINE)
     assert len(LINE.split("(", 1)[0].split()) == 3
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
+    assert "\n" not in LINE
+    path = os.path.join(out_dir, "entry.txt")
+    with open(path, "w", encoding="utf-8") as f:
         f.write(LINE + "\n")
+    os.chmod(path, 0o644)
 
 
 if __name__ == "__main__":
